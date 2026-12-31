@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import logo from '../../assets/images/site/logo-large.png';
+import { navigation } from '../../data/navigation';
+
+interface Props { home?: boolean; section?: string }
+const { home = false, section } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const isCurrent = (item: (typeof navigation)[number]) =>
+  item.href === (section ?? path) || !!item.children?.some((c) => c.href === path);
+const LogoTag = home ? 'h1' : 'div';
+---
+<header class:list={['header', { 'header--home': home }]} data-header>
+  <div class="header__bar">
+    <div class="header__inner">
+      <LogoTag class="header__logo">
+        <a href="/"><Image src={logo} alt="Thomas Harder & Co. Groundwater Consulting" width={330} densities={[1, 1.2]} loading="eager" /></a>
+      </LogoTag>
+      <button class="header__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" data-nav-toggle><Icon name="bars" size="21px" /></button>
+      <nav id="site-nav" class="nav" aria-label="Main">
+        <ul class="nav__list">
+          {navigation.map((item) => (
+            <li class="nav__item" data-nav-item>
+              <a class:list={['nav__link', { 'is-current': isCurrent(item) }]} href={item.href} aria-current={item.href === path ? 'page' : undefined}>
+                {item.label}{item.children && <Icon name="angle-down" size="13px" class="nav__caret" />}
+              </a>
+              {item.children && (
+                <Fragment>
+                  <button class="nav__expand" type="button" aria-expanded="false" aria-label={`Show ${item.label} menu`} data-nav-expand><Icon name="angle-down" size="22px" /></button>
+                  <ul class="nav__sub">
+                    {item.children.map((c) => <li><a href={c.href} aria-current={c.href === path ? 'page' : undefined}>{c.label}</a></li>)}
+                  </ul>
+                </Fragment>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header { position: relative; z-index: 50; height: var(--header-height); }
+  .header--home { position: absolute; inset: 0 0 auto; }
+  .header__bar { position: absolute; inset: 0 0 auto; height: 100%; padding: 0 30px; background: #fff; }
+  .header--home .header__bar { background: rgb(250 250 250 / .75); }
+  .header__inner { display: flex; justify-content: space-between; padding: 14px 55px 14px; }
+  .header__logo { margin: 0; line-height: 0; flex: none; }
+  .header__logo a { display: block; }
+  .header__logo :global(img) { display: block; width: 330px; height: auto; }
+  .header__toggle { display: none; }
+
+  .nav__list, .nav__sub { list-style: none; margin: 0; padding: 0; }
+  .nav__list { display: flex; gap: 45px; }
+  .nav__item { position: relative; }
+  .nav__link { display: flex; align-items: center; height: 78px; color: #545454; font: 600 13px/13px var(--font-ui); letter-spacing: 1px; white-space: nowrap; }
+  .nav__link:hover, .nav__link.is-current, .nav__item:hover > .nav__link { color: var(--color-accent); }
+  .nav__link :global(.nav__caret) { margin-left: 9px; }
+  .nav__expand { display: none; }
+  .nav__sub { position: absolute; top: 100%; left: 0; z-index: 10; width: 250px; border-top: 3px solid var(--color-accent); background: #f2efef; box-shadow: 1px 1px 30px rgb(0 0 0 / .06); opacity: 0; visibility: hidden; transition: opacity .2s ease-in, visibility .2s; }
+  .nav__item:last-child .nav__sub, .nav__item:nth-last-child(2) .nav__sub { left: auto; right: 0; }
+  .nav__item:hover .nav__sub, .nav__item:focus-within .nav__sub { opacity: 1; visibility: visible; }
+  .nav__sub a { display: block; padding: 7px 20px; border-bottom: 1px solid #dcdadb; color: #333; font-size: 13px; line-height: 30px; }
+  .nav__sub a:hover, .nav__sub a[aria-current] { background: #f8f8f8; }
+
+  /* Smaller, fixed header once the page has scrolled */
+  @media (min-width: 901px) {
+    .is-stuck .header__bar { position: fixed; height: 65px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .118); animation: header-in .25s ease-out; }
+    .is-stuck .header__inner { padding-block: 0; }
+    .is-stuck .header__logo { padding-top: 6px; }
+    .is-stuck .header__logo :global(img) { width: 146px; }
+    .is-stuck .nav__link { height: 65px; }
+  }
+  @keyframes header-in { from { transform: translateY(-65px); } }
+
+  @media (min-width: 901px) and (max-width: 1100px) {
+    .header__inner { padding: 10px 38px; }
+    .nav__list { gap: 25px; }
+  }
+
+  @media (max-width: 900px) {
+    .header, .header--home { position: relative; height: auto; }
+    .header__bar, .header--home .header__bar { position: static; height: auto; padding: 0; background: #fff; }
+    .header__inner { flex-wrap: wrap; align-items: center; padding: 0; }
+    .header__logo { margin: 27px 0 27px 30px; }
+    .header__logo :global(img) { width: 225px; }
+    .header__toggle { display: block; margin: 0 20px 0 0; padding: 10px; border: 0; background: none; color: #0076b1; line-height: 0; cursor: pointer; }
+    .nav { display: none; width: 100%; }
+    .nav-open .nav { display: block; }
+    .nav__list { display: block; }
+    .nav__item { border-top: 1px solid rgb(216 216 216 / .1); }
+    .nav__link, .nav__sub a { display: block; height: 60px; padding: 0 60px 0 30px; border: 0; background: #fff; color: #000; font: 400 13px/60px var(--font-body); letter-spacing: 0; }
+    .nav__link.is-current, .nav__link:hover, .nav__item:hover > .nav__link { background: #f8f8f8; color: #000; }
+    .nav__link:not(:hover).is-current { background: #fff; }
+    .nav__link :global(.nav__caret) { display: none; }
+    .nav__expand { display: block; position: absolute; top: 0; right: 14px; width: 56px; height: 60px; border: 0; background: none; color: #333; cursor: pointer; }
+    .nav__expand[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
+    .nav__sub, .nav__item:nth-last-child(2) .nav__sub { display: none; position: static; width: auto; border: 0; background: #fff; box-shadow: none; opacity: 1; visibility: visible; }
+    .nav__expand[aria-expanded='true'] + .nav__sub { display: block; }
+    .nav__sub a { padding-left: 40px; }
+    .nav__sub a::before { content: '-'; margin-right: 2px; }
+  }
+  @media (max-width: 640px) {
+    .header__logo { margin-block: 23px 24px; }
+  }
+</style>

@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { projectUrl, type Project } from '../../lib/projects';
+import { categoryName } from '../../data/portfolio';
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const { title, image, imageAlt, categories } = project.data;
+---
+<article class="card" data-categories={categories.join(' ')}>
+  <a class="card__link" href={projectUrl(project)}>
+    <span class="card__media">
+      <Image src={image} alt={imageAlt} width={400} height={400} fit="cover" widths={[400, 600]} sizes="(max-width: 640px) 90vw, (max-width: 800px) 45vw, 380px" />
+      <span class="card__rollover" aria-hidden="true">
+        <span class="card__icon"><Icon name="link" size="37px" /></span>
+        <span class="card__name">{title}</span>
+        <span class="card__categories">{categories.map(categoryName).join(', ')}</span>
+      </span>
+    </span>
+    <h2 class="card__title">{title}</h2>
+  </a>
+</article>
+
+<style>
+  .card__link { display: block; }
+  .card__media { position: relative; display: block; aspect-ratio: 1; overflow: hidden; }
+  .card__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .card__rollover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 28px; background: var(--color-rollover); color: #333; text-align: center; opacity: 0; transition: opacity .3s ease-in-out; }
+  .card__link:hover .card__rollover, .card__link:focus-visible .card__rollover { opacity: 1; }
+  .card__icon { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: #333; color: #fff; opacity: .9; }
+  .card__name { margin: 10px 0 3px; font-size: 24px; font-weight: 500; line-height: 28.8px; }
+  .card__categories { font-size: 13px; }
+  .card__title { margin: 5px 0 9px; color: #333; font-size: 16px; line-height: 19.2px; text-align: center; }
+  .card__link:hover .card__title { color: var(--color-link); }
+</style>

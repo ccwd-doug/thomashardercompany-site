@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Form from '../components/ui/Form.astro';
+import office from '../assets/images/heroes/office-table.jpg';
+import { contactForm } from '../data/forms';
+import { SITE } from '../data/site';
+import { breadcrumbSchema } from '../lib/schema';
+---
+<BaseLayout
+  title="Contact"
+  description="Contact Thomas Harder & Co., groundwater consultants at 1260 N. Hancock St., Suite 109, Anaheim, California 92807. Call (714) 779-3875."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact/' }])]}
+>
+  <PageHero slot="hero" title="Contact Us" button="Contact US" image={office} ratio={0.684} />
+  <div class="main main--padded">
+    <div class="container">
+      <p>{SITE.address.street}<br />{SITE.address.city}, {SITE.address.state} {SITE.address.zip}<br /><a class="contact__phone" href={SITE.phoneHref}>{SITE.phone}</a></p>
+      <p>To contact us for more information, please fill out the form below and a member of our team will reach out to you as soon as possible.</p>
+      <p class="contact__required">Fields marked with an <span class="req">*</span> are required</p>
+      <Form id="contact-form" formName={contactForm.formName} fields={contactForm.fields} submitLabel="Submit" success="Your form has been successfully submitted." compact />
+    </div>
+  </div>
+  <script>import '../scripts/forms.ts';</script>
+</BaseLayout>
+
+<style>
+  .contact__phone { color: inherit; }
+  .contact__required { margin-bottom: 0; }
+</style>

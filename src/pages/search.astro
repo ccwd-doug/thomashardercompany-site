@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchForm from '../components/ui/SearchForm.astro';
+import Icon from '../components/ui/Icon.astro';
+---
+<BaseLayout title="Search" description="Search the Thomas Harder & Co. website." noindex section="none">
+  <div class="main main--padded">
+    <div class="container">
+      <h1 class="results__heading">Need a new search?</h1>
+      <p>If you didn't find what you were looking for, try a new search!</p>
+      <SearchForm id="search-page" />
+      <hr class="results__rule" />
+      <p role="status" data-search-status></p>
+      <div class="results" data-search-results></div>
+      <noscript><p>Please turn on JavaScript to search this site.</p></noscript>
+      <template data-search-template>
+        <article class="result">
+          <a class="result__media" data-r="media" tabindex="-1" aria-hidden="true"><img alt="" width="400" height="400" loading="lazy" /></a>
+          <div class="result__body">
+            <h2 class="result__title"><a href="/search/" data-r="title">Result</a></h2>
+            <p class="result__meta" data-r="meta"></p>
+            <p data-r="excerpt"></p>
+            <a class="result__more" href="/search/">Read More <Icon name="angle-right" /></a>
+          </div>
+        </article>
+      </template>
+    </div>
+  </div>
+  <script>import '../scripts/search.ts';</script>
+</BaseLayout>
+
+<style>
+  .results__heading { margin-bottom: 28px; font-size: var(--h1); font-weight: 700; }
+  .results__rule { margin: 60px 0; }
+  .results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+  .result__media :global(img) { display: block; width: 100%; }
+  .result__body { padding: 30px 25px 20px; }
+  .result__title { margin-bottom: 5px; font-size: 30px; }
+  .result__meta { font-size: 13px; line-height: 19.5px; }
+  .result__more { font-size: 13px; }
+  @media (max-width: 1024px) { .results { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .results { grid-template-columns: minmax(0, 1fr); } .result__body { padding-inline: 0; } }
+</style>

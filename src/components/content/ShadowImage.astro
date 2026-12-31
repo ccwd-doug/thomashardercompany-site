@@ -1,0 +1,18 @@
+---
+/** Photo with a lifted-corner shadow under it. */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { src: ImageMetadata; alt: string; maxWidth?: number; class?: string }
+const { src, alt, maxWidth, class: className } = Astro.props;
+---
+<span class:list={['shadow-image', className]} style={maxWidth ? `max-width:${maxWidth}px` : undefined}>
+  <Image src={src} alt={alt} widths={[400, 600, Math.min(1130, src.width)].filter((w) => w <= src.width)} sizes="(max-width: 800px) 90vw, 565px" />
+</span>
+
+<style>
+  .shadow-image { position: relative; z-index: 0; display: block; }
+  .shadow-image :global(img) { display: block; width: 100%; }
+  .shadow-image::before, .shadow-image::after { content: ''; position: absolute; z-index: -1; bottom: 13px; left: 9px; width: 50%; height: 20%; max-width: 300px; box-shadow: 0 17px 10px rgb(0 0 0 / .4); transform: rotate(-3deg); }
+  .shadow-image::after { right: 9px; left: auto; transform: rotate(3deg); }
+</style>

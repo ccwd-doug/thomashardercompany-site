@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Leadership from '../components/sections/Leadership.astro';
+import { experts } from '../data/experts';
+import { breadcrumbSchema } from '../lib/schema';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/images/experts/*', { eager: true });
+const photo = (file: string) => photos[`../assets/images/experts/${file}`].default;
+const id = (name: string) => `bio-${name.split(',')[0].toLowerCase().replace(/[^a-z]+/g, '-')}`;
+---
+<BaseLayout
+  title="Meet The Experts"
+  description="Meet the geologists, hydrogeologists and geoscientists of Thomas Harder & Co., a groundwater consulting firm in Anaheim, California."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }, { name: 'Meet The Experts', path: '/meet-the-experts/' }])]}
+>
+  <PageHero slot="hero" title="Meet Our Experts" height={500} />
+  <div class="main experts-page">
+    <section class="band experts-page__leaders"><Leadership /></section>
+    <section class="band experts-page__team">
+      <div class="container experts">
+        {experts.map((e) => (
+          <div class="expert">
+            <button class="expert__card" type="button" popovertarget={id(e.name)}>
+              <span class="expert__photo"><Image src={photo(e.image)} alt="" width={250} densities={[1, 2]} /></span>
+              <span class="expert__caption"><span class="expert__name">{e.name}</span><span class="expert__title">{e.title}</span></span>
+            </button>
+            <div class="bio" id={id(e.name)} popover="auto" role="dialog" aria-label={e.bioName}>
+              <div class="bio__layout">
+                <Image class="bio__photo" src={photo(e.image)} alt={e.bioName} width={400} densities={[1, 2]} />
+                <div class="bio__text">
+                  <h2 class="bio__name">{e.bioName}</h2>
+                  <p>{e.bioTitle}</p>
+                  {e.bio.map((p) => <p>{p}</p>)}
+                </div>
+              </div>
+              <button class="bio__close" type="button" popovertarget={id(e.name)} popovertargetaction="hide" aria-label="Close">X</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .experts-page { padding: 55px 0 90px; }
+  .experts-page__leaders { padding-block: 50px; }
+  .experts-page__team { padding-block: 80px; }
+  .experts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .expert__card { display: block; width: 250px; padding: 0; border: 0; border-radius: 8px; background: lightblue; box-shadow: 0 0 12px 6px rgb(0 0 0 / .3); color: #000; font-family: Arial, Helvetica, sans-serif; text-align: center; cursor: pointer; }
+  .expert__photo { display: block; height: 300px; overflow: hidden; }
+  .expert__photo :global(img) { display: block; width: 250px; border-radius: 8px 8px 0 0; transition: transform .5s ease; }
+  .expert__photo :global(img:hover) { transform: scale(1.1); }
+  .expert__caption { display: block; padding: 23px 0; }
+  .expert__name { display: block; font-size: 20px; font-weight: 700; line-height: 20px; }
+  .expert__title { display: block; margin-top: 8px; font-size: 13.333px; line-height: 13px; }
+
+  .bio { max-width: 960px; padding: 0; border: 0; background: #fff; box-shadow: 0 0 12px rgb(0 0 0 / .8); color: #000; opacity: 0; transform: scale(.9); transition: opacity .5s, transform .5s, display .5s allow-discrete, overlay .5s allow-discrete; }
+  .bio:popover-open { opacity: 1; transform: scale(1); }
+  @starting-style { .bio:popover-open { opacity: 0; transform: scale(.9); } }
+  .bio__layout { display: flex; }
+  .bio__layout :global(.bio__photo) { display: block; flex: none; width: 400px; align-self: flex-start; }
+  .bio__text { padding: 15px; font-size: 16px; line-height: 1.6; }
+  .bio__name { margin: 0 40px 5px 0; font-size: var(--h3); }
+  .bio__close { position: absolute; top: 10px; right: 10px; padding: 8px; border: 0; border-radius: 8px; background: lightblue; color: #000; font: 700 18px/1 Arial, Helvetica, sans-serif; cursor: pointer; }
+
+  @media (max-width: 1024px) {
+    .experts { grid-template-columns: repeat(2, 1fr); }
+    .bio { max-width: 380px; height: 600px; margin: 12px 12px 0; overflow-y: auto; }
+    .bio__layout { flex-direction: column; }
+    .bio__layout :global(.bio__photo) { width: 100%; }
+  }
+  @media (max-width: 768px) { .experts { grid-template-columns: 250px; justify-content: center; } }
+  @media (max-width: 404px) { .bio { max-width: calc(100vw - 24px); } }
+</style>

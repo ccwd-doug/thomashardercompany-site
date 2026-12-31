@@ -1,0 +1,19 @@
+---
+/** An image in body copy, at its original display width; `align` floats it beside the text. */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { src: ImageMetadata; alt: string; width?: number; align?: 'left' | 'right' | 'center' }
+const { src, alt, width = src.width, align } = Astro.props;
+const shown = Math.min(width, src.width);
+const widths = [...new Set([Math.min(shown, 400), shown, Math.min(shown * 2, src.width)])];
+---
+<Image class:list={['figure', align && `figure--${align}`]} src={src} alt={alt} width={shown} widths={widths} sizes={`(max-width: ${width + 60}px) 100vw, ${width}px`} style={`width:${width}px`} />
+
+<style>
+  .figure { display: block; margin-bottom: 20px; }
+  .figure--left { float: left; margin: 0 15px 0 0; }
+  .figure--right { float: right; margin: 0 0 0 15px; }
+  .figure--center { margin-inline: auto; }
+  @media (max-width: 640px) { .figure--left, .figure--right { float: none; margin: 0 0 20px; } }
+</style>

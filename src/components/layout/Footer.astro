@@ -1,0 +1,32 @@
+---
+import Icon from '../ui/Icon.astro';
+import { SITE } from '../../data/site';
+---
+<footer class="footer">
+  <p class="footer__text">
+    © Copyright - <span data-current-year>{new Date().getFullYear()}</span>
+    <span class="footer__sep">|</span> {SITE.legalName}
+    <span class="footer__sep">|</span> All Rights Reserved
+    <span class="footer__sep">|</span> Web Design by <a href="https://calcoastwebdesign.com">Cal Coast Web Design</a>
+  </p>
+  <p class="footer__phone">CALL NOW: <a href={SITE.phoneHref}>{SITE.phone}</a></p>
+</footer>
+<a class="to-top" href="#" aria-label="Go to Top" data-to-top><Icon name="angle-up" size="20px" /></a>
+<script is:inline>
+  // The year is set at build time; this keeps it current between rebuilds.
+  document.querySelectorAll('[data-current-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
+</script>
+
+<style>
+  .footer { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; padding: 18px 85px 16px; background: var(--color-navy); color: #d8d8d8; font-size: 13px; line-height: 30px; }
+  .footer p { margin: 0; }
+  .footer a { color: inherit; }
+  .footer a:hover { color: #fff; text-decoration: underline; }
+  .footer__sep { margin-inline: 6px; }
+  .footer__phone { margin-right: 135px !important; }
+  .to-top { position: fixed; right: 75px; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: center; width: 48px; height: 35px; border-radius: 6px 6px 0 0; background: #333; color: #fff; opacity: 0; visibility: hidden; transition: opacity .4s ease-in-out, background .2s ease-in-out, visibility .4s; }
+  .to-top:hover { background: var(--color-link); color: #fff; }
+  :global(.is-scrolled) .to-top { opacity: .9; visibility: visible; }
+  @media (max-width: 1024px) { .footer { padding-inline: 71px; } .footer__phone { margin-right: 0 !important; } }
+  @media (max-width: 900px) { .footer { display: block; padding-inline: 30px; text-align: center; } .to-top { right: 30px; } }
+</style>

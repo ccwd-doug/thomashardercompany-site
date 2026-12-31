@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchForm from '../components/ui/SearchForm.astro';
+import Icon from '../components/ui/Icon.astro';
+import { navigation } from '../data/navigation';
+---
+<BaseLayout title="Page not found" description="This page could not be found on the Thomas Harder & Co. website." noindex section="none">
+  <div class="main main--padded">
+    <div class="container">
+      <h1 class="missing__heading">Oops, This Page Could Not Be Found!</h1>
+      <div class="missing">
+        <p class="missing__code" aria-hidden="true">404</p>
+        <div>
+          <h2 class="missing__title">Helpful Links</h2>
+          <ul class="missing__links">
+            {navigation.map((n) => <li><Icon name="angle-right" size="14px" /><a href={n.href}>{n.label}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 class="missing__title">Search Our Website</h2>
+          <p>Can't find what you need? Take a moment and do a search below!</p>
+          <SearchForm id="search-404" />
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .missing__heading { margin-bottom: 31px; padding-bottom: 10px; border-bottom: 1px solid var(--color-rule); font-size: var(--h2); }
+  .missing { display: grid; grid-template-columns: 370px 293px 370px; justify-content: space-between; }
+  .missing__code { margin: 0; color: #f0f0f0; font-size: 170px; font-weight: 700; line-height: 170px; }
+  .missing__title { margin: 32px 0; font-size: var(--h3); }
+  .missing__links { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 23.8px; }
+  .missing__links li { display: flex; align-items: center; gap: 18px; padding: 5.5px 9px; color: var(--color-link); }
+  @media (max-width: 1160px) { .missing { grid-template-columns: repeat(3, 1fr); gap: 30px; } .missing__code { font-size: 13vw; line-height: 1; } }
+  @media (max-width: 800px) { .missing { grid-template-columns: minmax(0, 1fr); gap: 0; } .missing__code { font-size: 170px; } }
+  @media (max-width: 420px) { .missing__code { font-size: 44vw; } }
+</style>

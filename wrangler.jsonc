@@ -1,0 +1,34 @@
+// wrangler.jsonc — Cloudflare Workers config for thomashardercompany.com
+// Static pages come from dist/ (npm run build). The Worker in worker/index.js
+// only runs for the paths in assets.run_worker_first (the form handler).
+{
+  "name": "thomashardercompany",
+  "account_id": "f7421eda111c3388745e1501a7dba2e0",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-30",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": ["/forms/*"]
+  },
+  "vars": {
+    "FROM_EMAIL": "noreply@thomashardercompany.com",
+    "FROM_NAME": "Thomas Harder & Co. Website",
+    "SUBJECT": "New Lead - Thomas Harder & Co.",
+    // Cloudflare Turnstile: leave empty until go-live (turns it off). At go-live set "thomashardercompany.com,www.thomashardercompany.com"
+    // (the widget's hostnames) together with TURNSTILE_SITEKEY in src/data/site.ts and the TURNSTILE_SECRET secret.
+    "TURNSTILE_HOSTNAMES": ""
+  },
+  // Secrets (set with `npx wrangler secret put NAME`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, TURNSTILE_SECRET
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "thomashardercompany-leads",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

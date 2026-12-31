@@ -1,0 +1,12 @@
+---
+/** Two columns that stack on small screens. Give it two <div>s. wideFirst: two thirds + one third instead of equal. */
+interface Props { wideFirst?: boolean }
+const { wideFirst = false } = Astro.props;
+---
+<div class:list={['columns content-columns', { 'content-columns--wide-first': wideFirst }]}><slot /></div>
+
+<style>
+  .content-columns { row-gap: 20px; }
+  @media (min-width: 801px) { .content-columns--wide-first { grid-template-columns: 65.3333% 30.6667%; } }
+  .content-columns > :global(div > p:first-child) { margin-top: 0; }
+</style>

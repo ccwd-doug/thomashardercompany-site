@@ -1,0 +1,11 @@
+# public/_redirects: Cloudflare 301 redirects for old WordPress URLs.
+# Page redirects are added to dist/_redirects at build time from `redirects` in astro.config.mjs; edit them there.
+/wp-content/uploads/2019/03/harder_resume.pdf         /downloads/thomas-harder-resume.pdf       301
+/wp-content/uploads/2019/03/van-de-water-resume.pdf   /downloads/jim-van-de-water-resume.pdf    301
+/feed/                   /                    301
+/feed                    /                    301
+/author/*                /meet-the-experts/   301
+/wp-sitemap.xml          /sitemap-index.xml   301
+/wp-admin/*              /                    301
+/wp-admin                /                    301
+/wp-login.php            /                    301

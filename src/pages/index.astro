@@ -1,0 +1,184 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeSlider from '../components/sections/HomeSlider.astro';
+import PartnerLogos from '../components/sections/PartnerLogos.astro';
+import ProjectGrid from '../components/sections/ProjectGrid.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
+import logoIcon from '../assets/images/home/logo-icon.png';
+import mapBackground from '../assets/images/home/map-background.jpg';
+import { categories } from '../data/portfolio';
+import { getProjects } from '../lib/projects';
+
+const services: { icon: IconName; label: string; href: string }[] = [
+  { icon: 'tint', label: 'Wells', href: '/wells/' },
+  { icon: 'water', label: 'Water Resource Management', href: '/water-resource-management/' },
+  { icon: 'sync', label: 'Managed Recharge', href: '/managed-recharge/' },
+  { icon: 'cubes', label: 'Groundwater Models', href: '/groundwater-models/' },
+  { icon: 'vial', label: 'Groundwater Quality', href: '/groundwater-quality/' },
+  { icon: 'tree', label: 'Environmental Consulting', href: '/environmental-consulting/' },
+  { icon: 'heartbeat', label: 'Human Health Risk Assessment', href: '/human-health-risk-assessment/' },
+  { icon: 'clone', label: 'Environmental Modeling', href: '/environmental-modeling/' },
+  { icon: 'clipboard-list', label: 'Environmental Site Characterization', href: '/environmental-site-characterization/' },
+];
+const projects = await getProjects();
+const filters = categories.filter((c) => c.slug !== 'highlight');
+const mapBg = await getImage({ src: mapBackground, width: 1920, format: 'webp' });
+---
+<BaseLayout home description="Hydrogeological consulting in Anaheim, California: water wells, groundwater models, water quality, managed recharge and environmental services.">
+  <script is:inline slot="head">
+    // Old WordPress search addresses (/?s=words) go to the search page.
+    if (/[?&]s=/.test(location.search)) location.replace('/search/' + location.search);
+  </script>
+  <HomeSlider slot="hero" />
+  <div class="main home">
+    <section class="band mission">
+      <div class="container columns">
+        <div class="mission__quote">
+          <p class="mission__text">“Our mission is to provide clients with sound hydrogeologic analysis and technical expertise for developing effective and sustainable water resource solutions.”</p>
+          <p class="mission__name">Thomas Harder & Co.</p>
+        </div>
+        <div>
+          <h2 class="mission__heading">Our Mission</h2>
+          <hr />
+          <p class="mission__intro">Our solutions are:</p>
+          <ul class="mission__list">
+            <li>Customer oriented</li>
+            <li>Developed with honesty and integrity</li>
+            <li>Based on sound hydrogeologic principles</li>
+            <li>Developed in an environment of teamwork that fosters creativity and innovation</li>
+            <li>Delivered efficiently and in a manner that is understandable, useful and effective at addressing the issue at hand</li>
+          </ul>
+          <a class="btn btn--outline" href="/about/">Learn More</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band estimate">
+      <div class="container">
+        <p>We provide professional hydrogeological and engineering services for design, inspection, and construction management of your planned new water supply wells.</p>
+        <a class="btn btn--estimate" href="/contact/">GET AN ESTIMATE <Icon name="angle-right" /></a>
+      </div>
+    </section>
+
+    <section class="band services">
+      <div class="container">
+        <h2 class="services__heading">Our Services</h2>
+        <ul class="services__list">
+          {services.map((s) => (
+            <li><a class="service" href={s.href}><span class="service__icon"><Icon name={s.icon} size="50px" /></span><h3 class="service__name">{s.label}</h3></a></li>
+          ))}
+        </ul>
+        <p class="services__more"><a class="btn" href="/services/">VIEW ALL SERVICES</a></p>
+      </div>
+    </section>
+
+    <section class="band advice">
+      <Image src={logoIcon} alt="" width={422} />
+      <h2 class="advice__heading">Ready for some advice?</h2>
+      <p class="advice__text">Let us present a proposal for your consideration.</p>
+      <a class="btn btn--white" href="/contact/"><Icon name="play" />Contact Us</a>
+    </section>
+
+    <section class="band portfolio" id="work">
+      <div class="container">
+        <div class="portfolio__top">
+          <h2>Project Portfolio</h2>
+          <a class="btn" href="/portfolio-items/"><Icon name="long-arrow-alt-right" />Our Work</a>
+        </div>
+        <ul class="filters" data-filters>
+          <li><button type="button" aria-pressed="true" data-filter="">All</button></li>
+          {filters.map((c) => <li><button type="button" aria-pressed="false" data-filter={c.slug}>{c.name}</button></li>)}
+        </ul>
+        <ProjectGrid projects={projects} gap={30} />
+      </div>
+    </section>
+
+    <section class="band partners-section">
+      <div class="container">
+        <h2 class="partners-section__heading">Our Project Partners</h2>
+        <PartnerLogos />
+      </div>
+    </section>
+
+    <section class="band map" style={`background-image:url("${mapBg.src}")`}>
+      <p class="map__heading">We’d love to hear about your project goals.</p>
+      <iframe class="map__frame" title="Map to Thomas Harder & Co., 1260 N. Hancock St., Suite 109, Anaheim" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1656.5548542405247!2d-117.8150890454406!3d33.86106340807884!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80dcd1395bfdd06f%3A0x6eed551196497db8!2s1260+N+Hancock+St+%23109%2C+Anaheim%2C+CA+92807!5e0!3m2!1sen!2sus!4v1543159924373" width="960" height="375" loading="lazy" allowfullscreen></iframe>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-project-grid] [data-categories]')];
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      const slug = button.dataset.filter!;
+      cards.forEach((card) => {
+        card.hidden = !!slug && !card.dataset.categories!.split(' ').includes(slug);
+        if (!card.hidden) card.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400, easing: 'ease-out' });
+      });
+    }),
+  );
+</script>
+
+<style>
+  .home { padding-top: 55px; }
+  .mission { padding-block: 50px 105px; }
+  .mission__quote { align-self: center; padding-right: 40px; }
+  .mission__text { margin: 0 0 20px; font: 400 30px/60px 'Times New Roman', Times, serif; }
+  .mission__name { margin: 0; font-weight: 700; letter-spacing: 4px; }
+  .mission__heading { margin: .5em 0 .45em; }
+  .mission__intro { margin-bottom: 20px; }
+  .mission__list { margin: 18px 0 40px; list-style: square; }
+
+  .estimate { position: relative; padding-block: 50px; background: var(--color-charcoal); color: #fff; text-align: center; }
+  .estimate::after { content: ''; position: absolute; top: calc(100% - 1px); left: 50%; margin-left: -29px; border: 29px solid transparent; border-top-color: var(--color-charcoal); border-bottom: 0; }
+
+  .services { padding-block: 101px 150px; }
+  .services__heading { margin: .5em 0 36px; text-align: center; }
+  .services__list { display: flex; flex-wrap: wrap; margin: 0 -23.4px; padding: 0; list-style: none; }
+  .services__list li { flex: 0 0 25%; padding: 0 23.4px; min-height: 292px; }
+  .services__list li:nth-child(n + 5) { flex-basis: 20%; }
+  .service { display: block; text-align: center; }
+  .service__icon { display: grid; place-items: center; width: 102px; height: 102px; margin: 0 auto 15px; border: 1px solid var(--color-icon); border-radius: 50%; color: var(--color-icon); transition: all .3s; }
+  .service__name { font-size: 20px; line-height: 25px; transition: color .2s; }
+  .service:hover .service__name { color: var(--color-icon); }
+  .services__more { margin: 32px 0 0; text-align: center; line-height: 43px; }
+
+  .advice { padding-block: 100px; background: var(--color-accent); color: #fff; text-align: center; }
+  .advice__heading { color: #fff; font-size: var(--h1); font-weight: 700; }
+  .advice__text { margin-bottom: 25px; font-weight: 300; letter-spacing: 2px; }
+
+  .portfolio { padding-block: 50px 108px; }
+  .portfolio__top { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 44px; }
+  .portfolio__top .btn { margin: 22px 88px 0 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0 30px; margin: 0 0 55px; padding: 0; border-block: 1px solid var(--color-rule); list-style: none; }
+  .filters button { padding: 0; border: 0; border-top: 3px solid transparent; background: none; color: var(--color-link); font-size: 18px; line-height: 31px; cursor: pointer; }
+  .filters button:hover { color: var(--color-link-dark); }
+  .filters [aria-pressed='true'] { border-color: var(--color-link); }
+
+  .partners-section { padding-block: 80px; }
+  .partners-section__heading { margin: 24px 0 31px; padding-bottom: 24px; border-bottom: 1px solid var(--color-rule); text-align: center; }
+
+  .map { padding-block: 150px; background: center / cover no-repeat; text-align: center; }
+  .map__heading { margin: 0 0 32px; color: #fff; font-size: 24px; font-weight: 500; line-height: 28.8px; }
+  .map__frame { display: block; width: 100%; max-width: 960px; margin: 0 auto 20px; border: 0; }
+
+  @media (max-width: 800px) {
+    .mission__quote { margin-bottom: 60px; }
+    .services__list li, .services__list li:nth-child(n + 5) { flex-basis: 100%; min-height: 0; margin-bottom: 75px; }
+    .services__more { margin-top: 0; }
+    .portfolio__top { flex-direction: column; gap: 20px; padding-bottom: 38px; }
+    .portfolio__top .btn { margin: 0 auto; }
+    .filters { display: block; border-bottom: 0; }
+    .filters li { border-bottom: 1px solid var(--color-rule); }
+    .filters button { display: block; width: 100%; border-top: 0; line-height: 34px; text-align: left; }
+    .filters [aria-pressed='true'] { font-weight: 700; }
+  }
+  @media (min-width: 641px) and (max-width: 800px) {
+    .mission__quote { margin: 48px 0 138px; }
+    .services__list li, .services__list li:nth-child(n + 5) { margin-bottom: 120px; }
+  }
+</style>

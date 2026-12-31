@@ -1,0 +1,39 @@
+---
+/** Thomas Harder and Jim Van de Water, on the About and Meet The Experts pages. */
+import ShadowImage from '../content/ShadowImage.astro';
+import tom from '../../assets/images/about/thomas-harder.jpg';
+import jim from '../../assets/images/about/jim-van-de-water.jpg';
+---
+<div class="leader leader--photo-first">
+  <ShadowImage src={tom} alt="Tom Harder" maxWidth={400} class="leader__photo" />
+  <div class="leader__text">
+    <h2 class="leader__name">Thomas Harder</h2>
+    <p>Mr. Thomas Harder is a California registered Professional Geologist and Certified Hydrogeologist with more than 30 years of professional groundwater consulting experience. Mr. Harder has provided technical direction and management for some of the largest water resource projects in California, including the Chino Desalter Well Field Design and Construction, the West Coast Basin Barrier Project, and the Kern Water Bank. His expertise spans a wide range of hydrogeological disciplines, including regional groundwater basin analysis, perennial yield (i.e. safe yield), artificial recharge, groundwater management, groundwater models, contaminant hydrogeology, and water wells. Mr. Harder has served on numerous technical committees including Metropolitan Water District’s Regional Recycled Water Program Independent Scientific Advisory Panel, Chino Basin Watermaster’s Recharge Master Plan Steering Committee, and Kern County Water Agency’s Kern Fan Area Model Technical Subcommittee.</p>
+    <p><a href="/downloads/thomas-harder-resume.pdf" target="_blank">CLICK HERE</a> to view Thomas Harder’s resume.</p>
+  </div>
+</div>
+<hr class="leader-rule" />
+<div class="leader leader--even">
+  <div class="leader__text">
+    <h2 class="leader__name">Jim Van de Water</h2>
+    <p>During his 29 years of professional experience, Mr. Van de Water has conducted numerous modeling and site characterization studies in support of water supply, remediation system design, and risk assessment. His work has involved working with and for federal, state, and local regulatory agencies in California, Nevada, Arizona, Utah, Indiana, New Jersey, Texas, and Hawaii. His primary expertise is in the development and application of deterministic and probabilistic analytical groundwater flow and solute transport models and numerical groundwater flow and solute transport models in support of regional- and site-scale hydrogeologic investigations and risk assessment. His expertise also includes groundwater sampling, well design and construction, aquifer testing and analysis using analytical and numerical methods, statistical analysis, and expert witness/litigation/mediation.</p>
+    <p><a href="/downloads/jim-van-de-water-resume.pdf" target="_blank">CLICK HERE</a> to view Jim Van de Water’s resume.</p>
+  </div>
+  <ShadowImage src={jim} alt="Jim Van de Water" maxWidth={500} class="leader__photo leader__photo--center" />
+</div>
+
+<style>
+  .leader { display: grid; column-gap: 4%; align-items: start; }
+  .leader--photo-first { grid-template-columns: 30.6667% 65.3333%; }
+  .leader--even { grid-template-columns: 48% 48%; }
+  .leader :global(.leader__photo) { width: 100%; margin-bottom: 50px; }
+  .leader--photo-first :global(.leader__photo) { justify-self: end; }
+  .leader :global(.leader__photo--center) { justify-self: center; }
+  .leader__name { margin: 1em 0; font-size: var(--h3); }
+  .leader__text { padding-bottom: 32px; }
+  .leader-rule { margin: 0 0 41px; border-color: #cecccc; }
+  @media (max-width: 800px) {
+    .leader--photo-first, .leader--even { grid-template-columns: minmax(0, 1fr); }
+    .leader__text { padding-bottom: 50px; }
+  }
+</style>

@@ -1,0 +1,9 @@
+---
+/** Two or more <Figure>s side by side; they wrap on small screens. */
+---
+<div class="figure-row"><slot /></div>
+
+<style>
+  .figure-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 15px; margin-bottom: 20px; }
+  .figure-row :global(img) { margin: 0; }
+</style>

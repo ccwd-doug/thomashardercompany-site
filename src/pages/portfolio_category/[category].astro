@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import ProjectGrid from '../../components/sections/ProjectGrid.astro';
+import { categories } from '../../data/portfolio';
+import { getProjects } from '../../lib/projects';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+}
+const { category } = Astro.props;
+const projects = await getProjects(category.slug);
+---
+<BaseLayout
+  title={`${category.name}${category.slug === 'highlight' ? '' : ' Projects'}`}
+  description={category.description}
+  section="/portfolio-items/"
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Portfolio', path: '/portfolio-items/' }, { name: category.name, path: `/portfolio_category/${category.slug}/` }])]}
+>
+  {category.hero && <PageHero slot="hero" {...category.hero} fixed />}
+  <div class="main main--padded">
+    <div class="container category">
+      {!category.hero && <h1 class="sr-only">{category.name}</h1>}
+      {category.intro && <p class="category__intro">{category.intro}</p>}
+      <ProjectGrid projects={projects} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .category { margin-bottom: 80px; }
+  .category__intro { margin-bottom: 65px; }
+</style>

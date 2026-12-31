@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Leadership from '../components/sections/Leadership.astro';
+import ProjectGrid from '../components/sections/ProjectGrid.astro';
+import office from '../assets/images/heroes/office-table.jpg';
+import crew from '../assets/images/projects/about-thomas-harder-company.jpg';
+import { getProjects } from '../lib/projects';
+import { breadcrumbSchema } from '../lib/schema';
+
+const highlights = ['tule-mou-group-sgma-support', 'rrbwsd-kern-water-bank', 'beaumont-watermaster-model'];
+const all = await getProjects('highlight');
+const projects = highlights.map((id) => all.find((p) => p.id === id)!);
+---
+<BaseLayout
+  title="About"
+  description="Thomas Harder & Co. is a full-service hydrogeological consulting company in Anaheim, California, led by Thomas Harder, PG, CHG, with 30+ years of experience."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }])]}
+>
+  <PageHero slot="hero" title="Our Mission" caption="Our mission is to provide clients with sound hydrogeologic analysis and technical expertise for developing effective and sustainable water resource solutions." captionStyle="boxed" button="Contact Us" image={office} ratio={0.684} fixed />
+  <div class="main">
+    <section class="band profile">
+      <div class="container columns">
+        <div>
+          <h2 class="profile__heading">Company Profile</h2>
+          <p>Thomas Harder & Co. is a full-service hydrogeological consulting company providing professional consulting services to a wide variety of clients including cities, water districts, industry, developers, engineering firms, legal firms and agricultural interests. Our team includes fifteen professionals led by Mr. Thomas Harder who has more than 30 years of experience in hydrogeological consulting.</p>
+          <hr />
+          <h2 class="profile__heading">Our Solutions Are:</h2>
+          <ul>
+            <li>Customer oriented</li>
+            <li>Developed with honesty and integrity</li>
+            <li>Based on sound hydrogeologic principles</li>
+            <li>Developed in an environment of teamwork that fosters creativity and innovation</li>
+            <li>Delivered efficiently and in a manner that is understandable, useful and effective at addressing the issue at hand</li>
+          </ul>
+        </div>
+        <Image class="profile__photo" src={crew} alt="Thomas Harder & Co. crew working on a drill rig" widths={[400, 600, 1074].filter((w) => w <= crew.width)} sizes="(max-width: 800px) 85vw, 537px" />
+      </div>
+    </section>
+    <section class="band team">
+      <h2 class="team__heading">Meet The Team</h2>
+      <hr class="team__rule" />
+      <Leadership />
+    </section>
+    <section class="band more"><div class="container"><a class="btn" href="/meet-the-experts/">Meet The Rest Of Our Experts</a></div></section>
+    <section class="band work">
+      <div class="container">
+        <h2 class="work__heading">Our Work</h2>
+        <ProjectGrid projects={projects} gap={30} />
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .profile { padding-block: 50px; }
+  .profile .columns { padding-bottom: 32px; }
+  .profile__heading { margin: 1em 0; font-size: var(--h3); }
+  .profile__photo { display: block; width: calc(100% - 25px); margin-left: 25px; }
+  .team { padding-block: 50px; background: var(--color-surface); }
+  .team__heading { margin: .5em 0 .3em; text-align: center; }
+  .team__rule { width: 55.2%; margin: 0 auto 52px; }
+  .more { padding-block: 40px; background: #000; }
+  .work { padding-block: 100px 108px; }
+  .work__heading { margin: .5em 0 .3em; }
+  .work :global(.card__title) { margin-top: 31px; }
+  @media (max-width: 800px) { .profile .columns { padding-bottom: 0; } .team__rule { width: 100%; } }
+</style>

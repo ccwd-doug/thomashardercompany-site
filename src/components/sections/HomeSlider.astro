@@ -1,0 +1,80 @@
+---
+/** Full-screen photo slider at the top of the home page. Slides change every 7.2 seconds. */
+import { Picture } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import models from '../../assets/images/home/slide-groundwater-models.jpg';
+import quality from '../../assets/images/home/slide-groundwater-quality.jpg';
+import wells from '../../assets/images/home/slide-wells.jpg';
+import water from '../../assets/images/home/slide-water-resource-management.jpg';
+import recharge from '../../assets/images/home/slide-managed-recharge.jpg';
+
+const slides = [
+  { image: models, alt: 'River channel with reeds', title: 'Groundwater Models', text: 'Our groundwater models are helping municipalities manage their groundwater resources effectively.', href: '/groundwater-models/' },
+  { image: quality, alt: 'Oil rig worker.', title: 'Groundwater Quality', text: 'Trusted expertise in the characterization of both natural and man-made groundwater quality issues.', href: '/groundwater-quality/' },
+  { image: wells, alt: 'Well', title: 'Wells', text: 'From shallow piezometers to high capacity municipal water wells, we have more than 30 years of experience designing efficient wells that are built to last.', href: '/wells/' },
+  { image: water, alt: 'Creek', title: 'Water Resource Management', text: "We're dedicated to developing sustainable groundwater resource solutions.", href: '/water-resource-management/' },
+  { image: recharge, alt: 'Managed Recharge', title: 'Managed Recharge', text: 'Bringing innovative ideas to groundwater replenishment via spreading basins and injection wells.', href: '/managed-recharge/' },
+];
+---
+<section class="slider" aria-roledescription="carousel" aria-label="Our services" data-slider>
+  {slides.map((s, i) => (
+    <div class:list={['slide', { 'is-active': i === 0 }]} inert={i !== 0} data-slide>
+      <Picture class="slide__photo" src={s.image} alt={s.alt} formats={['avif', 'webp']} widths={[640, 1200, 1800, 2200]} sizes="100vw" quality={65} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} />
+      <div class="slide__content">
+        <h2 class="slide__title">{s.title}</h2>
+        <p class="slide__text">{s.text}</p>
+        <a class="slide__button" href={s.href}>Learn More <Icon name="play" /></a>
+      </div>
+    </div>
+  ))}
+</section>
+
+<style>
+  .slider { position: relative; height: 100vh; min-height: 560px; overflow: hidden; background: #333; }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease-in-out; }
+  .slide.is-active { z-index: 1; opacity: 1; }
+  .slide :global(.slide__photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Placed from the middle of the screen, as in the original */
+  .slide__content { position: absolute; top: calc(50% - 153px); left: 50%; width: min(1240px, 100% - 40px); color: #fff; text-align: center; transform: translateX(-50%); }
+  .slide__title { margin: 0; color: #fff; font: 800 58px/60px var(--font-hero); text-transform: uppercase; }
+  .slide__text { display: flex; align-items: center; justify-content: center; height: 96px; max-width: 940px; margin: 0 auto; font: 400 20px/22px var(--font-hero); }
+  .slide__button { display: inline-block; padding: 12px 40px; border-radius: 30px; background: var(--color-rollover); color: #fff; font-size: 24px; font-weight: 500; line-height: 20px; }
+  .slide__button:hover { background: #0049e8; color: #fff; }
+  .slide.is-active .slide__content > * { animation: slide-in 1s cubic-bezier(.65, 0, .35, 1) .3s both; }
+  @keyframes slide-in { from { opacity: 0; transform: translateY(50px); } }
+
+  @media (min-width: 779px) and (max-width: 1100px) {
+    .slide__title { font-size: 48px; line-height: 50px; }
+    .slide__text { max-width: 800px; font-size: 17px; line-height: 18px; }
+    .slide__button { padding: 12px 33px; }
+  }
+  @media (max-width: 778px) {
+    .slide__content { top: calc(50% - 199px); }
+    .slide__title { font-size: clamp(25px, 8.7vw - 9.8px, 57px); line-height: 1.04; }
+    .slide__text { height: 100px; max-width: 703px; }
+  }
+  @media (max-width: 500px) {
+    .slide__content { top: calc(50% - 183px); }
+    .slide__title { line-height: 29px; }
+    .slide__text { max-width: 308px; font-size: 16px; line-height: 17px; }
+  }
+</style>
+
+<script>
+  const slider = document.querySelector<HTMLElement>('[data-slider]');
+  const slides = [...(slider?.querySelectorAll<HTMLElement>('[data-slide]') ?? [])];
+  let current = 0;
+  let paused = false;
+  const show = (next: number) => {
+    slides[current].classList.remove('is-active');
+    slides[current].inert = true;
+    current = next % slides.length;
+    slides[current].classList.add('is-active');
+    slides[current].inert = false;
+  };
+  if (slider && slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    slider.addEventListener('focusin', () => (paused = true));
+    slider.addEventListener('focusout', () => (paused = false));
+    setInterval(() => { if (!paused && !document.hidden) show(current + 1); }, 7200);
+  }
+</script>

@@ -1,0 +1,43 @@
+---
+/** "Our Project Partners": six logos per slide on wide screens, swipe or arrows to move. */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from '../ui/Icon.astro';
+import { partners } from '../../data/partners';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/images/partners/*.png', { eager: true });
+const logo = (file: string) => files[`../../assets/images/partners/${file}`].default;
+---
+<div class="partners" data-partners>
+  <button class="partners__arrow partners__arrow--prev" type="button" aria-label="Previous partners" data-dir="-1"><Icon name="angle-right" size="32px" /></button>
+  <ul class="partners__track" tabindex="0" aria-label="Project partners">
+    {partners.map((p) => <li><Image src={logo(p.file)} alt={p.name} width={180} height={180} /></li>)}
+  </ul>
+  <button class="partners__arrow partners__arrow--next" type="button" aria-label="More partners" data-dir="1"><Icon name="angle-right" size="32px" /></button>
+</div>
+
+<style>
+  .partners { position: relative; padding-inline: 40px; }
+  .partners__track { display: flex; margin: 0; padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; scroll-behavior: smooth; }
+  .partners__track li { flex: 0 0 calc(100% / 6); display: flex; justify-content: center; padding-inline: 10px; scroll-snap-align: start; }
+  .partners__arrow { position: absolute; top: 50%; z-index: 1; display: grid; place-items: center; width: 40px; height: 60px; margin-top: -30px; padding: 0; border: 0; background: none; color: var(--color-link); cursor: pointer; }
+  .partners__arrow--prev { left: 0; transform: scaleX(-1); }
+  .partners__arrow--next { right: 0; }
+  .partners__arrow:hover { color: var(--color-link-dark); }
+  @media (max-width: 1100px) { .partners__track li { flex-basis: calc(100% / 3); } }
+  @media (max-width: 640px) { .partners__track li { flex-basis: 100%; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-partners]').forEach((box) => {
+    const track = box.querySelector<HTMLElement>('.partners__track')!;
+    box.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const dir = Number(button.dataset.dir);
+        const end = track.scrollWidth - track.clientWidth;
+        const atEdge = dir > 0 ? track.scrollLeft >= end - 2 : track.scrollLeft <= 2;
+        track.scrollTo({ left: atEdge ? (dir > 0 ? 0 : end) : track.scrollLeft + dir * track.clientWidth });
+      }),
+    );
+  });
+</script>

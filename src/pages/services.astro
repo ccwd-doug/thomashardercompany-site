@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import ShadowImage from '../components/content/ShadowImage.astro';
+import Icon from '../components/ui/Icon.astro';
+import lake from '../assets/images/heroes/lake.jpg';
+import rig from '../assets/images/services/well-services.jpg';
+import { breadcrumbSchema } from '../lib/schema';
+
+const links = [
+  ['Wells', '/wells/'],
+  ['Water Resource Management', '/water-resource-management/'],
+  ['Managed Recharge', '/managed-recharge/'],
+  ['Groundwater Models', '/groundwater-models/'],
+  ['Groundwater Quality', '/groundwater-quality/'],
+  ['Environmental Consulting', '/environmental-consulting/'],
+  ['Human Health Risk Assessment', '/human-health-risk-assessment/'],
+  ['Environmental Modeling', '/environmental-modeling/'],
+  ['Environmental Site Characterization', '/environmental-site-characterization/'],
+  ['Environmental Statistics', '/environmental-statistics/'],
+];
+---
+<BaseLayout
+  title="Services"
+  description="Hydrogeological consulting services from Thomas Harder & Co. in Anaheim, CA: wells, water resources, recharge, groundwater models and environmental studies."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services/' }])]}
+>
+  <PageHero slot="hero" title="Services" button="Contact US" image={lake} fixed />
+  <div class="main main--padded">
+    <div class="container columns">
+      <ShadowImage src={rig} alt="Water Well Digging" />
+      <ul class="service-links">
+        {links.map(([label, href]) => <li><a href={href}>{label} <Icon name="angle-double-right" /></a></li>)}
+      </ul>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .service-links { margin: 0 0 18px; padding-left: 40px; list-style: none; }
+  .service-links a { display: block; padding: 12px 20px; border-bottom: 1px solid #d4d4d4; background: #e4e4e4; }
+  .service-links a:hover { background: #dadada; color: var(--color-link); }
+</style>

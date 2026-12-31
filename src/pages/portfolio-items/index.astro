@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectGrid from '../../components/sections/ProjectGrid.astro';
+import { getProjects } from '../../lib/projects';
+import { breadcrumbSchema } from '../../lib/schema';
+const projects = await getProjects();
+---
+<BaseLayout
+  title="Portfolio"
+  description="Groundwater projects by Thomas Harder & Co.: municipal wells, groundwater models, water quality, managed recharge and water resource management."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Portfolio', path: '/portfolio-items/' }])]}
+>
+  <div class="main main--padded">
+    <div class="container archive">
+      <h1 class="sr-only">Portfolio</h1>
+      <ProjectGrid projects={projects} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .archive { margin-block: 130px 80px; }
+  @media (max-width: 767px) { .archive { margin-top: 0; } }
+</style>

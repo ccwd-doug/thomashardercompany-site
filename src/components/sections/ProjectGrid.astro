@@ -1,0 +1,16 @@
+---
+import ProjectCard from '../cards/ProjectCard.astro';
+import type { Project } from '../../lib/projects';
+
+interface Props { projects: Project[]; gap?: number }
+const { projects, gap = 15 } = Astro.props;
+---
+<div class="project-grid" style={`--gap:${gap}px`} data-project-grid>
+  {projects.map((project) => <ProjectCard project={project} />)}
+</div>
+
+<style>
+  .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  @media (max-width: 800px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .project-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

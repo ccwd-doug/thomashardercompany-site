@@ -1,0 +1,36 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, projectUrl } from '../../lib/projects';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+const { title, description, heading, headingSmall, client, clientItalic } = project.data;
+const { Content } = await render(project);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  section="none"
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Portfolio', path: '/portfolio-items/' }, { name: title, path: projectUrl(project) }])]}
+>
+  <div class="main project">
+    <div class="container">
+      <h1 class:list={['project__heading', { 'project__heading--small': headingSmall }]}>{heading}</h1>
+      {client && <p class:list={['project__client', { 'project__client--italic': clientItalic }]}>{client}</p>}
+      <div class="prose"><Content /></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .project { padding: 179px 50px 90px; }
+  .project__heading { margin: 0 0 .3em; font-size: var(--h2); }
+  .project__heading--small { margin: -25px 0 1em; font-size: var(--h3); }
+  .project__client { margin: 0 0 28px; color: var(--color-heading); font-size: var(--h3); font-weight: 500; line-height: 1.2; white-space: pre-line; }
+  .project__client--italic { font-style: italic; }
+  @media (max-width: 767px) { .project { padding-top: 69px; } }
+</style>
