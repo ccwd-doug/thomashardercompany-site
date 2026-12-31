@@ -26,7 +26,7 @@
     {
       "binding": "DB",
       "database_name": "thomashardercompany-leads",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "68266f7c-fca1-4df3-9091-17b211068615",
       "migrations_dir": "migrations"
     }
   ],
