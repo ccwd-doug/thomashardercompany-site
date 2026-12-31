@@ -12,5 +12,5 @@ export const SITE = {
 
 /** lightGallery runs without a commercial key (decision for all sites); leave empty. */
 export const LIGHTGALLERY_LICENSE_KEY = '';
-/** Cloudflare Turnstile site key. Empty until go-live. */
-export const TURNSTILE_SITEKEY = '';
+/** Cloudflare Turnstile site key (public). The Worker checks it together with TURNSTILE_HOSTNAMES in wrangler.jsonc. */
+export const TURNSTILE_SITEKEY = '0x4AAAAAAHLICqsQwdJYxs6r';
